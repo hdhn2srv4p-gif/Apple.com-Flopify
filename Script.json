@@ -1,0 +1,72 @@
+(function() {
+  if (!/\.?apple\.com$/i.test(location.hostname)) return;
+
+  const rules = [
+    { pattern: /Apple Intelligence/gi, replacement: 'Jiafei Intelligence' },
+    { pattern: /Apple Intellegence/gi, replacement: 'Jiafei Intellegence' },
+    { pattern: /AirTag/gi, replacement: 'FlopTag' },
+    { pattern: /Mac/gi, replacement: 'Flop' },
+    { pattern: /Phone/gi, replacement: 'Flop' },
+    { pattern: /Pad/gi, replacement: 'Flopad' },
+    { pattern: /Pod/gi, replacement: 'Plug' },
+    { pattern: /\bApple\b/gi, replacement: 'Adam & Eve' }
+  ];
+
+  function matchCase(o, r) {
+    if (o === o.toUpperCase()) return r.toUpperCase();
+    if (o[0] === o[0].toUpperCase()) return r.charAt(0).toUpperCase() + r.slice(1);
+    return r.toLowerCase();
+  }
+
+  function replaceInTextNode(n) {
+    let t = n.nodeValue, c = false;
+    rules.forEach(({ pattern, replacement }) => {
+      pattern.lastIndex = 0;
+      t = t.replace(pattern, m => {
+        c = true;
+        return matchCase(m, replacement);
+      });
+    });
+    if (c) n.nodeValue = t;
+  }
+
+  function walk(r) {
+    const w = document.createTreeWalker(r, NodeFilter.SHOW_TEXT, {
+      acceptNode(node) {
+        if (!node.nodeValue.trim()) return NodeFilter.FILTER_REJECT;
+        let e = node.parentElement;
+        while (e) {
+          const t = e.tagName && e.tagName.toLowerCase();
+          if (['script','style','noscript','code','textarea','pre','input'].includes(t) || e.isContentEditable)
+            return NodeFilter.FILTER_REJECT;
+          e = e.parentElement;
+        }
+        return NodeFilter.FILTER_ACCEPT;
+      }
+    });
+    const nodes = [];
+    let n;
+    while ((n = w.nextNode())) nodes.push(n);
+    nodes.forEach(replaceInTextNode);
+  }
+
+  walk(document.body);
+
+  const observer = new MutationObserver(m => {
+    m.forEach(x => {
+      x.addedNodes && x.addedNodes.forEach(node => {
+        if (node.nodeType === Node.TEXT_NODE) replaceInTextNode(node);
+        else if (node.nodeType === Node.ELEMENT_NODE) walk(node);
+      });
+      if (x.type === 'characterData') replaceInTextNode(x.target);
+    });
+  });
+
+  observer.observe(document.documentElement, {
+    childList: true,
+    subtree: true,
+    characterData: true
+  });
+
+  window.__flopReplacer = { stop() { observer.disconnect(); } };
+})();

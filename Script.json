@@ -5,7 +5,7 @@
     { pattern: /Apple Intelligence/gi, replacement: 'Jiafei Intelligence' },
     { pattern: /Apple Intellegence/gi, replacement: 'Jiafei Intellegence' },
     { pattern: /AirTag/gi, replacement: 'FlopTag' },
-    { pattern: /Mac/gi, replacement: 'Flop' },
+    { pattern: /Mac/gi, replacement: 'Flap' },
     { pattern: /Phone/gi, replacement: 'Flop' },
     { pattern: /Pad/gi, replacement: 'Flopad' },
     { pattern: /Pod/gi, replacement: 'Plug' },
